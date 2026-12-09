@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeStream | Music for Every Mood</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2 class="logo">♫ VibeStream</h2>
+
+        <nav>
+            <a href="/" class="active">⌂ Home</a>
+            <a href="/search">⌕ Search</a>
+            <a href="/library">▤ Your Library</a>
+        </nav>
+
+        <div class="sidebar-section">
+            <h4>YOUR COLLECTION</h4>
+
+            <a href="/#songs">♥ Liked Songs</a>
+            <a href="/#playlists">♫ Playlists</a>
+            <a href="/#add-song">＋ Add Music</a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <span>VibeStream</span>
+            <small>Music without limits.</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div class="navigation-buttons">
+                <a href="/">‹</a>
+                <a href="/search">›</a>
+            </div>
+
+  
+           <div class="user-profile">
+              {{USER_PROFILE}}
+            </div>
+        </header>
+
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <p class="eyebrow">YOUR MUSIC EXPERIENCE</p>
+
+            <h1>
+                Feel Every<br>
+                <span>Vibe.</span>
+            </h1>
+
+            <p>
+                Discover music, explore new sounds
+                and enjoy your favorite songs.
+            </p>
+
+            <a href="#songs" class="primary-button">
+                Explore Music
+            </a>
+
+        </section>
+
+
+        <!-- PLAYLIST SECTION -->
+        <section id="playlists" class="section">
+
+            <div class="section-heading">
+                <h2>Made For You</h2>
+                <span>Discover your mood</span>
+            </div>
+
+            <div class="playlist-grid">
+
+                <div class="playlist-card purple">
+                    <div class="playlist-icon">☁</div>
+                    <h3>Chill Vibes</h3>
+                    <p>Relax and unwind</p>
+                </div>
+
+                <div class="playlist-card orange">
+                    <div class="playlist-icon">🔥</div>
+                    <h3>Trending Hits</h3>
+                    <p>Feel the energy</p>
+                </div>
+
+                <div class="playlist-card blue">
+                    <div class="playlist-icon">🌙</div>
+                    <h3>Night Music</h3>
+                    <p>Late night melodies</p>
+                </div>
+
+                <div class="playlist-card pink">
+                    <div class="playlist-icon">💜</div>
+                    <h3>Love Songs</h3>
+                    <p>Music from the heart</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- POPULAR SONGS -->
+        <section id="songs" class="section">
+
+            <div class="section-heading">
+                <h2>Popular Songs</h2>
+                <span>From your music library</span>
+            </div>
+
+            <div class="song-list">
+
+                <div class="song-header">
+                    <span>#</span>
+                    <span>Title</span>
+                    <span>Artist</span>
+                    <span>Duration</span>
+                </div>
+
+                {{SONGS}}
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD MUSIC -->
+        <section id="add-song" class="section">
+
+            <div class="section-heading">
+                <h2>Add Your Music</h2>
+                <span>Add a song to your library</span>
+            </div>
+
+            <form
+                action="/songs/add"
+                method="POST"
+                class="add-form"
+            >
+
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="Song title"
+                    required
+                >
+
+                <input
+                    type="text"
+                    name="artist"
+                    placeholder="Artist name"
+                    required
+                >
+
+                <input
+                    type="number"
+                    name="duration"
+                    placeholder="Duration in seconds"
+                    min="1"
+                    required
+                >
+
+                <input
+                    type="url"
+                    name="audio_url"
+                    placeholder="Authorized audio URL (optional)"
+                >
+
+                <button type="submit">
+                    Add Song
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© 2026 VibeStream. Made for music lovers.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- SIGN IN / SIGN UP POPUP -->
+{{AUTH_POPUP}}
+
+
+</body>
+</html>
+

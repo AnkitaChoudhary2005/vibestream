@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | VibeStream</title>
+    <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+    <main class="auth-page">
+        <a href="/" class="brand">♫ VibeStream</a>
+
+        <form class="auth-card" action="/signup" method="POST">
+            <h1>Create your account</h1>
+            <p>Join VibeStream and make music yours.</p>
+
+            {{ERROR}}
+
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username"
+                   placeholder="Your name" maxlength="100" required>
+
+            <label for="email">Email address</label>
+            <input id="email" type="email" name="email"
+                   placeholder="you@example.com" required>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password"
+                   placeholder="At least 8 characters"
+                   minlength="8" required>
+
+            <button type="submit">Create Account</button>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="/signin">Sign In</a>
+            </p>
+        </form>
+    </main>
+</body>
+</html>
+

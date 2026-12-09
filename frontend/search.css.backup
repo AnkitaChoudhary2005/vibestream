@@ -1,0 +1,191 @@
+
+.search-main {
+    background: linear-gradient(
+        180deg,
+        #30234d 0%,
+        #171727 350px,
+        #101010 700px
+    );
+}
+
+.search-hero {
+    padding: 55px 0 35px;
+}
+
+.search-hero h1 {
+    font-size: clamp(42px, 6vw, 65px);
+    margin: 15px 0 30px;
+}
+
+.search-hero h1 span {
+    color: #1ed760;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 750px;
+    background: #fff;
+    padding: 8px 12px 8px 18px;
+    border-radius: 40px;
+}
+
+.search-symbol {
+    color: #222;
+    font-size: 30px;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 12px 5px;
+    font-size: 15px;
+    color: #111;
+    background: transparent;
+}
+
+.search-form button {
+    background: #1ed760;
+    color: #000;
+    border: none;
+    padding: 13px 23px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.search-section {
+    margin: 35px 0;
+}
+
+.search-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.search-heading h2 {
+    font-size: 23px;
+}
+
+.clear-button {
+    background: transparent;
+    border: none;
+    color: #1ed760;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.search-results,
+.recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.search-result,
+.recent-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #181818;
+    padding: 15px;
+    border-radius: 9px;
+}
+
+.search-result:hover,
+.recent-item:hover {
+    background: #292929;
+}
+
+.result-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #7137a8, #24245b);
+    border-radius: 8px;
+    font-size: 23px;
+}
+
+.result-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.result-info h3 {
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.result-info p {
+    color: #999;
+    font-size: 12px;
+}
+
+.result-duration {
+    color: #999;
+    font-size: 13px;
+}
+
+.recent-item a {
+    flex: 1;
+    min-width: 0;
+}
+
+.recent-item strong {
+    display: block;
+    font-size: 14px;
+}
+
+.recent-item small {
+    display: block;
+    color: #999;
+    margin-top: 5px;
+}
+
+.remove-button {
+    background: transparent;
+    border: none;
+    color: #999;
+    font-size: 21px;
+    cursor: pointer;
+    padding: 5px 10px;
+}
+
+.remove-button:hover {
+    color: #ff5555;
+}
+
+.search-message,
+.empty-search {
+    color: #aaa;
+    background: #181818;
+    padding: 20px;
+    border-radius: 10px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .search-form {
+        gap: 5px;
+        padding: 6px 10px;
+    }
+
+    .search-form button {
+        padding: 11px 14px;
+    }
+
+    .search-hero {
+        padding-top: 35px;
+    }
+
+    .search-heading h2 {
+        font-size: 19px;
+    }
+}
+

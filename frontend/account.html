@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Profile | VibeStream</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+*{box-sizing:border-box}
+body{background:#080b12;color:#fff}
+.account-layout{display:flex;min-height:100vh;background:#080b12}
+.account-sidebar{width:190px;flex-shrink:0;background:#090e18;border-right:1px solid #202638;padding:25px 15px;display:flex;flex-direction:column}
+.account-logo{font-size:23px;font-weight:800;margin:0 10px 45px;color:#fff}
+.account-logo span{color:#a879ff}
+.account-sidebar nav{display:grid;gap:10px}
+.account-sidebar nav a{padding:14px;border-radius:10px;text-decoration:none;color:#c5c9d4}
+.account-sidebar nav a:hover,.account-sidebar nav a.active{background:#17233d;color:white}
+.sidebar-tagline{margin-top:auto;padding:15px;color:#aeb6c8;line-height:1.7}
+.account-main{flex:1;min-width:0;padding:30px 5%;max-width:900px;margin:auto}
+.page-heading{text-align:center;margin:0 0 20px;font-size:30px}
+.page-heading:after{content:"";display:block;width:75px;height:3px;background:#875cff;margin:13px auto}
+.profile-header{text-align:center;padding:8px 15px 25px}
+.profile-photo{width:180px;height:180px;border-radius:50%;object-fit:cover;object-position:center;border:3px solid #7546e8;box-shadow:0 0 28px #7546e866}
+.profile-header h1{font-size:28px;margin:15px 0 5px}
+.profile-header p{color:#aeb6c8;margin:5px}
+.account-card{background:linear-gradient(145deg,#111827,#090d15);border:1px solid #242b3a;border-radius:14px;padding:20px;margin:15px auto;max-width:700px}
+.account-card h2{margin:0 0 12px;font-size:19px}
+.account-info p{padding:13px 5px;border-bottom:1px solid #252b38;color:#cbd0dc;margin:0}
+.account-info p:last-child{border:0}
+.account-info strong{color:white}
+.danger-card{border-color:#6e3038}
+.danger-card p{color:#b8bfcc;line-height:1.7}
+.error-message{color:#ff8585;margin:12px 0}
+.password-input{width:100%;max-width:430px;display:block;padding:13px;margin:12px 0 18px;border:1px solid #424b60;border-radius:8px;background:#080d17;color:white}
+.danger-button{background:#b51f2c;color:white;border:1px solid #d33c49;border-radius:9px;padding:13px 20px;cursor:pointer;font-weight:700}
+.danger-button:hover{background:#cc2b3b}
+.back-library{display:block;max-width:700px;margin:20px auto;padding:14px;text-align:center;background:#101725;border-radius:10px;color:#8e70ff;text-decoration:none}
+@media(max-width:650px){.account-layout{display:block}.account-sidebar{width:100%;padding:15px}.account-logo{margin:0 0 12px}.account-sidebar nav{display:flex;flex-wrap:wrap}.account-sidebar nav a{padding:9px}.sidebar-tagline{display:none}.account-main{padding:25px 15px}.profile-photo{width:145px;height:145px}}
+</style>
+</head>
+<body>
+<div class="account-layout">
+<aside class="account-sidebar">
+  <div class="account-logo"><span>♫</span> VibeStream</div>
+  <nav>
+    <a href="/">⌂ Home</a>
+    <a href="/search">⌕ Search</a>
+    <a href="/library" class="active">▤ Your Library</a>
+  </nav>
+  <div class="sidebar-tagline">♫<br>Your music.<br>Your vibe.</div>
+</aside>
+
+<main class="account-main">
+  <h1 class="page-heading">Your Profile</h1>
+
+  <section class="profile-header">
+    <img class="profile-photo" src="{{PROFILE_IMAGE_URL}}" alt="Your profile photo">
+    <h1>Welcome, {{USERNAME}}</h1>
+    <p>Manage your VibeStream account</p>
+  </section>
+
+  <section class="account-card">
+    <h2>Account Information</h2>
+    <div class="account-info">
+      <p><strong>Username:</strong> {{USERNAME}}</p>
+      <p><strong>Email:</strong> {{EMAIL}}</p>
+    </div>
+  </section>
+
+  <section class="account-card danger-card">
+    <h2>Delete Account</h2>
+    <p>Permanently delete your VibeStream account. Your playlists, liked songs and search history associated with this account will also be deleted.</p>
+    <p><strong>This action cannot be undone.</strong> Your account will be deleted after successful password verification.</p>
+    <div class="error-message">{{ERROR}}</div>
+    <form method="POST" action="/account/delete"
+      onsubmit="return confirm('Are you absolutely sure you want to permanently delete your account? This cannot be undone.');">
+      <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+      <label for="current_password">Enter your current password to confirm:</label>
+      <input class="password-input" type="password" id="current_password"
+        name="current_password" placeholder="Current password"
+        autocomplete="current-password" required>
+      <button class="danger-button" type="submit">▤ &nbsp; Delete Account</button>
+    </form>
+  </section>
+
+  <a href="/library" class="back-library">‹ &nbsp; Back to Library</a>
+</main>
+</div>
+</body>
+</html>

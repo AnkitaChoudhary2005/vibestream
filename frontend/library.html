@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Library | VibeStream</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/library.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="logo">♫ VibeStream</div>
+
+        <nav>
+            <a href="/">⌂ Home</a>
+            <a href="/search">⌕ Search</a>
+            <a href="/library" class="active">▤ Your Library</a>
+            <a href="/account">⚙ Account Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Your music. Your vibe.</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="navigation-buttons">
+                <a href="/">‹</a>
+                <a href="/search">›</a>
+            </div>
+            <div class="profile">Your Library</div>
+        </header>
+
+        <section class="library-header">
+            <div>
+                <p class="eyebrow">YOUR COLLECTION</p>
+                <h1>Your Library</h1>
+                <p>All your favourite music in one place.</p>
+            </div>
+        </section>
+
+        <section class="library-filters">
+            <a href="/library" class="filter active">All</a>
+            <a href="/library?type=songs" class="filter">Songs</a>
+            <a href="/library?type=playlists" class="filter">Playlists</a>
+            <a href="/library?type=artists" class="filter">Artists</a>
+            <a href="/library?type=albums" class="filter">Albums</a>
+        </section>
+
+        <section class="library-section">
+            <div class="section-heading">
+                <h2>Liked Songs</h2>
+                <span>Your saved favourites</span>
+            </div>
+            <div class="library-grid">
+                {{LIKED_SONGS}}
+            </div>
+        </section>
+
+        <section class="library-section">
+
+    <div class="section-heading">
+        <h2>Your Playlists</h2>
+        <span>Playlists you've created</span>
+    </div>
+
+    <form method="POST" action="/library/playlists/create"
+          class="playlist-create-form">
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Enter playlist name..."
+            maxlength="150"
+            required
+        >
+
+        <button type="submit">+ Create Playlist</button>
+
+      </form>
+
+          <div class="library-grid">
+            {{PLAYLISTS}}
+          </div>
+
+        </section>
+
+        <section class="library-section">
+            <div class="section-heading">
+                <h2>Artists</h2>
+                <span>Discover your artists</span>
+            </div>
+            <div class="library-grid">
+                {{ARTISTS}}
+            </div>
+        </section>
+
+        <section class="library-section">
+            <div class="section-heading">
+                <h2>Albums</h2>
+                <span>Explore albums</span>
+            </div>
+            <div class="library-grid">
+                {{ALBUMS}}
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 VibeStream. Feel every beat.</p>
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>
+

@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search | VibeStream</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/search.css">
+</head>
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <h2 class="logo">♫ VibeStream</h2>
+
+        <nav>
+            <a href="/">⌂ Home</a>
+            <a href="/search" class="active">⌕ Search</a>
+            <a href="/#library">▤ Your Library</a>
+        </nav>
+
+        <div class="sidebar-section">
+            <h4>YOUR COLLECTION</h4>
+            <a href="/#songs">♥ Liked Songs</a>
+            <a href="/#playlists">♫ Playlists</a>
+            <a href="/#add-song">＋ Add Music</a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <span>VibeStream</span>
+            <small>Music without limits.</small>
+        </div>
+    </aside>
+
+    <main class="main-content search-main">
+
+        <header class="topbar">
+            <div class="navigation-buttons">
+                <a href="/">‹</a>
+            </div>
+            <div class="user-profile">
+                <span>♪</span> Guest User
+            </div>
+        </header>
+
+        <section class="search-hero">
+            <p class="eyebrow">DISCOVER YOUR NEXT FAVORITE</p>
+            <h1>Search <span>Music.</span></h1>
+
+            <form action="/search" method="GET" class="search-form">
+                <span class="search-symbol">⌕</span>
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="What do you want to listen to?"
+                    value="{{QUERY}}"
+                    required
+                    autofocus
+                >
+                <button type="submit">Search</button>
+            </form>
+        </section>
+
+        {{MESSAGE}}
+
+        <section class="search-section">
+            <div class="search-heading">
+                <h2>Search Results</h2>
+            </div>
+            <div class="search-results">
+                {{RESULTS}}
+            </div>
+        </section>
+
+        <section class="search-section">
+            <div class="search-heading">
+                <h2>Recent Searches</h2>
+
+                <form action="/search/recent/clear" method="POST">
+                    <button class="clear-button" type="submit">
+                        Clear all
+                    </button>
+                </form>
+            </div>
+
+            <div class="recent-list">
+                {{RECENT_SEARCHES}}
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 VibeStream. Made for music lovers.</p>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>
+

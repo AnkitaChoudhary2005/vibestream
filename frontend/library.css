@@ -1,0 +1,172 @@
+
+.library-header {
+    padding: 45px 35px 30px;
+    background: linear-gradient(135deg, #263b31, #121212 80%);
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.library-header .eyebrow {
+    color: #1ed760;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.library-header h1 {
+    font-size: 42px;
+    margin: 12px 0;
+}
+
+.library-header p {
+    color: #b3b3b3;
+}
+
+.library-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0 35px;
+}
+
+.filter {
+    text-decoration: none;
+    color: white;
+    background: #282828;
+    padding: 9px 18px;
+    border-radius: 25px;
+    font-size: 14px;
+}
+
+.filter:hover,
+.filter.active {
+    background: #1ed760;
+    color: #111;
+}
+
+.library-section {
+    margin: 35px 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+}
+
+.section-heading span {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 18px;
+}
+
+.library-card {
+    background: #181818;
+    padding: 16px;
+    border-radius: 10px;
+    transition: background 0.2s ease;
+}
+
+.library-card:hover {
+    background: #282828;
+}
+
+.library-card .cover {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1ed760, #174b35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    margin-bottom: 14px;
+}
+
+.library-card h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
+}
+
+.library-card p {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.library-empty {
+    color: #aaa;
+    background: #181818;
+    padding: 20px;
+    border-radius: 10px;
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 650px) {
+    .library-header {
+        padding: 30px 20px;
+    }
+
+    .library-header h1 {
+        font-size: 32px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .library-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+/* PLAYLIST MANAGEMENT */
+
+.playlist-create-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.playlist-create-form input,
+.playlist-create-form select {
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #282828;
+    color: white;
+    min-width: 220px;
+}
+
+.playlist-create-form button,
+.library-section button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 25px;
+    background: #1ed760;
+    color: #111;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.playlist-link {
+    display: block;
+    text-decoration: none;
+    color: white;
+}
+
+.playlist-link:hover {
+    transform: translateY(-3px);
+}
+

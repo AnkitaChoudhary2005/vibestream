@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guest Account | VibeStream</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+*{box-sizing:border-box}
+body{background:#080b12;color:#fff}
+.account-layout{display:flex;min-height:100vh;background:#080b12}
+.account-sidebar{width:190px;flex-shrink:0;background:#090e18;border-right:1px solid #202638;padding:25px 15px;display:flex;flex-direction:column}
+.account-logo{font-size:23px;font-weight:800;margin:0 10px 45px;color:#fff}
+.account-logo span{color:#a879ff}
+.account-sidebar nav{display:grid;gap:10px}
+.account-sidebar nav a{padding:14px;border-radius:10px;text-decoration:none;color:#c5c9d4}
+.account-sidebar nav a:hover,.account-sidebar nav a.active{background:#17233d;color:white}
+.sidebar-tagline{margin-top:auto;padding:15px;color:#aeb6c8;line-height:1.7}
+.account-main{flex:1;min-width:0;padding:35px 5%;max-width:900px;margin:auto}
+.page-heading{text-align:center;margin:0 0 28px;font-size:30px}
+.page-heading:after{content:"";display:block;width:75px;height:3px;background:#875cff;margin:13px auto}
+.guest-hero,.feature-card{background:linear-gradient(145deg,#111827,#090d15);border:1px solid #242b3a;border-radius:15px}
+.guest-hero{max-width:650px;margin:0 auto 20px;padding:25px;text-align:center}
+.guest-avatar{width:150px;height:150px;border-radius:50%;margin:0 auto 15px;background:#172033;border:3px solid #7546e8;box-shadow:0 0 25px #7546e866;display:grid;place-items:center;font-size:76px}
+.guest-hero h1{font-size:26px;margin:12px 0}
+.guest-hero p{color:#b7bdca;line-height:1.7}
+.guest-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:22px}
+.guest-actions a{padding:14px 27px;border-radius:10px;text-decoration:none;font-weight:700}
+.signin-button{background:#5030db;color:white}
+.signup-button{border:1px solid #48516a;color:white}
+.feature-grid{max-width:650px;margin:auto;display:grid;gap:12px}
+.feature-card{padding:17px 20px;display:flex;align-items:center;gap:16px;color:white;text-decoration:none;transition:.2s}
+.feature-card:hover{border-color:#7955dc;transform:translateY(-2px)}
+.feature-icon{width:44px;height:44px;flex-shrink:0;border-radius:12px;background:#241b3d;color:#b68aff;display:grid;place-items:center;font-size:24px}
+.feature-card strong{display:block;margin-bottom:5px}
+.feature-card small{color:#aeb6c8}
+.feature-arrow{margin-left:auto;color:#b8bdca;font-size:25px}
+.back-library{display:block;max-width:650px;margin:25px auto 0;padding:14px;text-align:center;background:#101725;border-radius:10px;color:#8e70ff;text-decoration:none}
+@media(max-width:650px){.account-layout{display:block}.account-sidebar{width:100%;padding:15px}.account-logo{margin:0 0 12px}.account-sidebar nav{display:flex;flex-wrap:wrap}.account-sidebar nav a{padding:9px}.sidebar-tagline{display:none}.account-main{padding:25px 15px}.guest-avatar{width:125px;height:125px}}
+</style>
+</head>
+<body>
+<div class="account-layout">
+<aside class="account-sidebar">
+  <div class="account-logo"><span>♫</span> VibeStream</div>
+  <nav>
+    <a href="/">⌂ Home</a>
+    <a href="/search">⌕ Search</a>
+    <a href="/library" class="active">▤ Your Library</a>
+  </nav>
+  <div class="sidebar-tagline">♫<br>Your music.<br>Your vibe.</div>
+</aside>
+
+<main class="account-main">
+  <h1 class="page-heading">Guest Account</h1>
+
+  <section class="guest-hero">
+    <div class="guest-avatar">👤</div>
+    <h1>Welcome, Guest!</h1>
+    <p>Sign in or create an account to enjoy the full VibeStream experience, save your favourite songs and create playlists.</p>
+    <div class="guest-actions">
+      <a href="/signin" class="signin-button">Sign In</a>
+      <a href="/signup" class="signup-button">Create Account</a>
+    </div>
+  </section>
+
+  <section class="feature-grid">
+    <a href="/signin" class="feature-card">
+      <span class="feature-icon">♥</span>
+      <span><strong>Liked Songs</strong><small>Sign in to save your favourite songs</small></span>
+      <span class="feature-arrow">›</span>
+    </a>
+    <a href="/signin" class="feature-card">
+      <span class="feature-icon">♫</span>
+      <span><strong>Your Playlists</strong><small>Create and manage your playlists</small></span>
+      <span class="feature-arrow">›</span>
+    </a>
+    <a href="/library" class="feature-card">
+      <span class="feature-icon">♬</span>
+      <span><strong>Artists</strong><small>Discover artists and music</small></span>
+      <span class="feature-arrow">›</span>
+    </a>
+    <a href="/library" class="feature-card">
+      <span class="feature-icon">◉</span>
+      <span><strong>Albums</strong><small>Explore albums and releases</small></span>
+      <span class="feature-arrow">›</span>
+    </a>
+  </section>
+
+  <a href="/library" class="back-library">‹ &nbsp; Back to Library</a>
+</main>
+</div>
+</body>
+</html>
