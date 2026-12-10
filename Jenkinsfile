@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -8,15 +9,28 @@ pipeline {
     }
 
     environment {
-        // Replace with the image name that `docker compose config --images` shows for your backend
-        IMAGE_NAME = 'vibes-backend'
+        IMAGE_NAME = 'vibestream'
         SONAR_PROJECT_KEY = 'vibes'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
+            }
+        }
+
+        stage('OWASP Dependency Check') {
+            steps {
+                dependencyCheck(
+                    odcInstallation: 'DP-Check',
+                    additionalArguments: '--format XML --out dependency-check-report'
+                )
+
+                dependencyCheckPublisher(
+                    pattern: '**/dependency-check-report.xml'
+                )
             }
         }
 
@@ -24,8 +38,8 @@ pipeline {
             steps {
                 withSonarQubeEnv('sonarqube') {
                     sh """
-                        ${tool 'sonar-scanner'}/bin/sonar-scanner \
-                          -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                        \${tool 'SonarScanner'}/bin/sonar-scanner \
+                          -Dsonar.projectKey=\${SONAR_PROJECT_KEY} \
                           -Dsonar.sources=backend,frontend \
                           -Dsonar.python.version=3.11
                     """
@@ -43,7 +57,13 @@ pipeline {
 
         stage('Trivy Filesystem Scan') {
             steps {
-                sh 'trivy fs --severity HIGH,CRITICAL --exit-code 0 .'
+                sh '''
+                    trivy fs \
+                      --scanners vuln,misconfig \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 1 \
+                      .
+                '''
             }
         }
 
@@ -55,29 +75,41 @@ pipeline {
 
         stage('Trivy Image Scan') {
             steps {
-                sh "trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 ${IMAGE_NAME}:latest"
+                sh '''
+                    trivy image \
+                      --severity HIGH,CRITICAL \
+                      --ignore-unfixed \
+                      --exit-code 1 \
+                      ${IMAGE_NAME}:latest
+                '''
             }
         }
 
         stage('Deploy') {
             when {
-                expression { env.GIT_BRANCH?.endsWith('main') }
+                expression {
+                    return env.BRANCH_NAME == 'main' ||
+                           env.GIT_BRANCH == 'origin/main' ||
+                           env.GIT_BRANCH == 'main'
+                }
             }
             steps {
-                sh 'docker compose up -d'
+                sh 'docker compose up -d --remove-orphans'
             }
         }
     }
 
     post {
         always {
-            sh 'docker image prune -f'
+            echo 'Pipeline execution finished. Review scan reports and stage logs.'
         }
+
         success {
-            echo 'Pipeline completed successfully.'
+            echo 'VibeStream CI/CD pipeline completed successfully.'
         }
+
         failure {
-            echo 'Pipeline failed. Check the stage logs above.'
+            echo 'Pipeline failed. Check the failed stage and security findings.'
         }
     }
 }
