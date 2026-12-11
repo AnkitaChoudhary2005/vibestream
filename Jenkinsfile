@@ -20,32 +20,34 @@ pipeline {
                 checkout scm
             }
         }
-
         stage('OWASP Dependency Check') {
-            steps {
-                dependencyCheck(
-                    odcInstallation: 'DP-Check',
-                    additionalArguments: '--format XML --out dependency-check-report'
-                )
+    steps {
+        dependencyCheck(
+            odcInstallation: 'DP-Check',
+            additionalArguments: '--noupdate --format XML --out dependency-check-report'
+        )
 
-                dependencyCheckPublisher(
-                    pattern: '**/dependency-check-report.xml'
-                )
+        dependencyCheckPublisher(
+            pattern: '**/dependency-check-report.xml'
+        )
+    }
+}
+    stage('SonarQube Analysis') {
+     steps {
+        script {
+            def scannerHome = tool 'SonarScanner'
+
+            withSonarQubeEnv('sonarqube') {
+                sh """
+                    "${scannerHome}/bin/sonar-scanner" \
+                    -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                    -Dsonar.sources=backend,frontend \
+                    -Dsonar.python.version=3.11
+                """
             }
         }
-
-        stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('sonarqube') {
-                    sh """
-                        \${tool 'SonarScanner'}/bin/sonar-scanner \
-                          -Dsonar.projectKey=\${SONAR_PROJECT_KEY} \
-                          -Dsonar.sources=backend,frontend \
-                          -Dsonar.python.version=3.11
-                    """
-                }
-            }
-        }
+    }
+}
 
         stage('Quality Gate') {
             steps {
@@ -69,7 +71,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                sh 'docker compose build'
+                sh 'docker compose up -d --build'
             }
         }
 
