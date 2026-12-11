@@ -6,37 +6,29 @@ pipeline {
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '10'))
     }
-
     environment {
-        IMAGE_NAME = 'vibestream'
-        SONAR_PROJECT_KEY = 'vibes'
-    }
+    IMAGE_NAME = 'vibestream'
+}
 
-    stages {
+stage('SonarQube Analysis') {
+    steps {
+        script {
+            def scannerHome = tool 'SonarScanner'
 
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                script {
-                    def scannerHome = tool 'SonarScanner'
-
-                    withSonarQubeEnv('sonarqube') {
-                        sh """
-                            "${scannerHome}/bin/sonar-scanner" \
-                            -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
-                            -Dsonar.sources=backend,frontend \
-                            -Dsonar.python.version=3.11 \
-                            -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
-                        """
-                    }
+            withSonarQubeEnv('sonarqube') {
+                withEnv(["SONAR_PROJECT_KEY=${env.SONAR_PROJECT_KEY}"]) {
+                    sh """
+                        "${scannerHome}/bin/sonar-scanner" \
+                        -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                        -Dsonar.sources=backend,frontend \
+                        -Dsonar.python.version=3.11 \
+                        -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
+                    """
                 }
             }
         }
+    }
+}
 
         stage('Quality Gate') {
             steps {
