@@ -1,4 +1,7 @@
-﻿fastapi
+﻿
+fastapi
 uvicorn[standard]
 psycopg[binary]
 itsdangerous
+jaraco.context>=6.1.0
+wheel>=0.46.2

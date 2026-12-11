@@ -1,4 +1,4 @@
-
+```groovy
 pipeline {
     agent any
 
@@ -18,32 +18,6 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                script {
-                    def scannerHome = tool 'SonarScanner'
-
-                    withSonarQubeEnv('sonarqube') {
-                        sh """
-                            "${scannerHome}/bin/sonar-scanner" \
-                            -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
-                            -Dsonar.sources=backend,frontend \
-                            -Dsonar.python.version=3.11 \
-                            -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
-                        """
-                    }
-                }
-            }
-        }
-
-        stage('Quality Gate') {
-            steps {
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
             }
         }
 
@@ -79,6 +53,32 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('sonarqube') {
+                        sh """
+                            "${scannerHome}/bin/sonar-scanner" \
+                            -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                            -Dsonar.sources=backend,frontend \
+                            -Dsonar.python.version=3.11 \
+                            -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Deploy') {
             when {
                 branch 'main'
@@ -103,4 +103,4 @@ pipeline {
         }
     }
 }
-
+```
