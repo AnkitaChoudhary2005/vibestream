@@ -10,6 +10,8 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'vibestream'
+        SONAR_PROJECT_KEY = 'vibes'
+        COMPOSE_PROJECT_NAME = 'vibes'
     }
 
     stages {
@@ -17,19 +19,6 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-            }
-        }
-
-        stage('Load Environment') {
-            steps {
-                script {
-                    def props = readProperties file: '.env'
-                    env.SONAR_PROJECT_KEY = props.SONAR_PROJECT_KEY
-
-                    if (!env.SONAR_PROJECT_KEY?.trim()) {
-                        error 'SONAR_PROJECT_KEY is missing in .env'
-                    }
-                }
             }
         }
 
@@ -49,7 +38,21 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                sh 'docker compose build backend'
+                withCredentials([
+                    string(credentialsId: 'vibestream-db-password',
+                           variable: 'POSTGRES_PASSWORD'),
+                    string(credentialsId: 'vibestream-auth-secret',
+                           variable: 'AUTH_SECRET_KEY')
+                ]) {
+                    sh '''
+                        set +x
+                        export POSTGRES_DB=vibestream_db
+                        export POSTGRES_USER=vibestream_user
+                        export DATABASE_URL="postgresql://vibestream_user:${POSTGRES_PASSWORD}@database:5432/vibestream_db"
+
+                        docker compose build backend
+                    '''
+                }
             }
         }
 
@@ -96,7 +99,21 @@ pipeline {
                 branch 'main'
             }
             steps {
-                sh 'docker compose up -d --remove-orphans'
+                withCredentials([
+                    string(credentialsId: 'vibestream-db-password',
+                           variable: 'POSTGRES_PASSWORD'),
+                    string(credentialsId: 'vibestream-auth-secret',
+                           variable: 'AUTH_SECRET_KEY')
+                ]) {
+                    sh '''
+                        set +x
+                        export POSTGRES_DB=vibestream_db
+                        export POSTGRES_USER=vibestream_user
+                        export DATABASE_URL="postgresql://vibestream_user:${POSTGRES_PASSWORD}@database:5432/vibestream_db"
+
+                        docker compose up -d --remove-orphans
+                    '''
+                }
             }
         }
     }
