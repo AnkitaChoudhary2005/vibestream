@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -6,34 +7,28 @@ pipeline {
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '10'))
     }
+
     environment {
-    IMAGE_NAME = 'vibestream'
-}
+        IMAGE_NAME = 'vibestream'
+    }
 
-stage('SonarQube Analysis') {
-    steps {
-        script {
-            def scannerHome = tool 'SonarScanner'
+    stages {
 
-            withSonarQubeEnv('sonarqube') {
-                withEnv(["SONAR_PROJECT_KEY=${env.SONAR_PROJECT_KEY}"]) {
-                    sh """
-                        "${scannerHome}/bin/sonar-scanner" \
-                        -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
-                        -Dsonar.sources=backend,frontend \
-                        -Dsonar.python.version=3.11 \
-                        -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
-                    """
-                }
+        stage('Checkout') {
+            steps {
+                checkout scm
             }
         }
-    }
-}
 
-        stage('Quality Gate') {
+        stage('Load Environment') {
             steps {
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
+                script {
+                    def props = readProperties file: '.env'
+                    env.SONAR_PROJECT_KEY = props.SONAR_PROJECT_KEY
+
+                    if (!env.SONAR_PROJECT_KEY?.trim()) {
+                        error 'SONAR_PROJECT_KEY is missing in .env'
+                    }
                 }
             }
         }
@@ -70,6 +65,32 @@ stage('SonarQube Analysis') {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('sonarqube') {
+                        sh """
+                            "${scannerHome}/bin/sonar-scanner" \
+                            -Dsonar.projectKey=${env.SONAR_PROJECT_KEY} \
+                            -Dsonar.sources=backend,frontend \
+                            -Dsonar.python.version=3.11 \
+                            -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Deploy') {
             when {
                 branch 'main'
@@ -94,4 +115,3 @@ stage('SonarQube Analysis') {
         }
     }
 }
-
