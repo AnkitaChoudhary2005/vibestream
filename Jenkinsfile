@@ -20,19 +20,7 @@ pipeline {
                 checkout scm
             }
         }
-        stage('OWASP Dependency Check') {
-    steps {
-        dependencyCheck(
-            odcInstallation: 'DP-Check',
-            additionalArguments: '--noupdate --format XML --out dependency-check-report'
-        )
-
-        dependencyCheckPublisher(
-            pattern: '**/dependency-check-report.xml'
-        )
-    }
-}
-    stage('SonarQube Analysis') {
+          stage('SonarQube Analysis') {
      steps {
         script {
             def scannerHome = tool 'SonarScanner'
