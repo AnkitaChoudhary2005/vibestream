@@ -1,5 +1,18 @@
-﻿venv/
-.env
-*.zip
+﻿# Python
+venv/
 __pycache__/
-node_modules/
+*.pyc
+*.pyo
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log

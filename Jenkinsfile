@@ -20,22 +20,24 @@ pipeline {
                 checkout scm
             }
         }
-          stage('SonarQube Analysis') {
-     steps {
-        script {
-            def scannerHome = tool 'SonarScanner'
 
-            withSonarQubeEnv('sonarqube') {
-                sh """
-                    "${scannerHome}/bin/sonar-scanner" \
-                    -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
-                    -Dsonar.sources=backend,frontend \
-                    -Dsonar.python.version=3.11
-                """
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('sonarqube') {
+                        sh """
+                            "${scannerHome}/bin/sonar-scanner" \
+                            -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                            -Dsonar.sources=backend,frontend \
+                            -Dsonar.python.version=3.11 \
+                            -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
+                        """
+                    }
+                }
             }
         }
-    }
-}
 
         stage('Quality Gate') {
             steps {
@@ -52,6 +54,8 @@ pipeline {
                       --scanners vuln,misconfig \
                       --severity HIGH,CRITICAL \
                       --exit-code 1 \
+                      --skip-dirs venv \
+                      --skip-files .env \
                       .
                 '''
             }
@@ -59,7 +63,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                sh 'docker compose up -d --build'
+                sh 'docker compose build backend'
             }
         }
 
@@ -77,11 +81,7 @@ pipeline {
 
         stage('Deploy') {
             when {
-                expression {
-                    return env.BRANCH_NAME == 'main' ||
-                           env.GIT_BRANCH == 'origin/main' ||
-                           env.GIT_BRANCH == 'main'
-                }
+                branch 'main'
             }
             steps {
                 sh 'docker compose up -d --remove-orphans'
@@ -103,3 +103,4 @@ pipeline {
         }
     }
 }
+
