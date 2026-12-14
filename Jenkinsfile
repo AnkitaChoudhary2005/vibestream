@@ -56,17 +56,27 @@ pipeline {
             }
         }
 
-        stage('Trivy Image Scan') {
-            steps {
-                sh '''
-                    trivy image \
-                      --severity HIGH,CRITICAL \
-                      --ignore-unfixed \
-                      --exit-code 1 \
-                      ${IMAGE_NAME}:latest
-                '''
-            }
-        }
+   
+stage('Trivy Image Scan') {
+    steps {
+        sh '''
+            echo "===== Docker Image ID ====="
+            docker image inspect ${IMAGE_NAME}:latest --format '{{.Id}}'
+
+            echo "===== Setuptools Version ====="
+            docker run --rm --entrypoint python ${IMAGE_NAME}:latest \
+              -c "import setuptools; print(setuptools.__version__)"
+
+            echo "===== Trivy Image Scan ====="
+            trivy image \
+              --severity HIGH,CRITICAL \
+              --ignore-unfixed \
+              --exit-code 1 \
+              ${IMAGE_NAME}:latest
+        '''
+    }
+}
+
 
         stage('SonarQube Analysis') {
             steps {
