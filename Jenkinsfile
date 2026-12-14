@@ -50,38 +50,74 @@ pipeline {
                         export POSTGRES_USER=vibestream_user
                         export DATABASE_URL="postgresql://vibestream_user:${POSTGRES_PASSWORD}@database:5432/vibestream_db"
 
-                        docker compose build backend
+                        docker compose build --no-cache backend
                     '''
                 }
             }
         }
 
-         
-stage('Trivy Image Scan') {
-    steps {
-        sh '''
-            echo "===== Find Vulnerability Details ====="
-            trivy image \
-              --format json \
-              --output /tmp/trivy-image-report.json \
-              ${IMAGE_NAME}:latest || true
+        stage('Setuptools Diagnostics') {
+            steps {
+                sh '''
+                    echo "===== IMAGE ID ====="
+                    docker image inspect ${IMAGE_NAME}:latest --format '{{.Id}}'
 
-            echo "===== CVE-2025-47273 Details ====="
-            grep -n -B 10 -A 20 \
-              'CVE-2025-47273' \
-              /tmp/trivy-image-report.json || true
+                    echo "===== PYTHON SETUPTOOLS VERSION ====="
+                    docker run --rm --entrypoint python ${IMAGE_NAME}:latest \
+                      -c "import setuptools; print(setuptools.__version__); print(setuptools.__file__)"
 
-            echo "===== Enforce Security Scan ====="
-            trivy image \
-              --severity HIGH,CRITICAL \
-              --ignore-unfixed \
-              --exit-code 1 \
-              ${IMAGE_NAME}:latest
-        '''
-    }
-}
+                    echo "===== ALL SETUPTOOLS METADATA ====="
+                    docker run --rm --entrypoint sh ${IMAGE_NAME}:latest \
+                      -c "find /usr/local/lib/python3.11/site-packages -iname '*setuptools*' -print"
 
+                    echo "===== METADATA VERSIONS ====="
+                    docker run --rm --entrypoint sh ${IMAGE_NAME}:latest \
+                      -c "find /usr/local/lib/python3.11/site-packages -iname 'METADATA' -path '*setuptools*' -exec grep -H '^Version:' {} \\;"
 
+                    echo "===== PIP SHOW ====="
+                    docker run --rm --entrypoint python ${IMAGE_NAME}:latest \
+                      -m pip show setuptools
+                '''
+            }
+        }
+
+        stage('Trivy Image Report') {
+            steps {
+                sh '''
+                    echo "===== GENERATING FULL JSON REPORT ====="
+
+                    trivy image \
+                      --scanners vuln \
+                      --format json \
+                      --output trivy-image-report.json \
+                      ${IMAGE_NAME}:latest
+
+                    echo "===== SETUPTOOLS AND CVE DETAILS ====="
+
+                    grep -ni -B 10 -A 20 \
+                      -E 'setuptools|CVE-2025-47273' \
+                      trivy-image-report.json || true
+
+                    echo "===== REPORT SAVED ====="
+                    ls -lh trivy-image-report.json
+                '''
+
+                archiveArtifacts artifacts: 'trivy-image-report.json',
+                                 allowEmptyArchive: true
+            }
+        }
+
+        stage('Trivy Image Security Gate') {
+            steps {
+                sh '''
+                    trivy image \
+                      --severity HIGH,CRITICAL \
+                      --ignore-unfixed \
+                      --exit-code 1 \
+                      ${IMAGE_NAME}:latest
+                '''
+            }
+        }
 
         stage('SonarQube Analysis') {
             steps {
@@ -125,6 +161,7 @@ stage('Trivy Image Scan') {
                         export POSTGRES_DB=vibestream_db
                         export POSTGRES_USER=vibestream_user
                         export DATABASE_URL="postgresql://vibestream_user:${POSTGRES_PASSWORD}@database:5432/vibestream_db"
+                        export AUTH_SECRET_KEY="${AUTH_SECRET_KEY}"
 
                         docker compose up -d --remove-orphans
                     '''
