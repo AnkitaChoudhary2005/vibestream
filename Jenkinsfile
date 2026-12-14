@@ -65,7 +65,15 @@ stage('Trivy Image Scan') {
 
             echo "===== Setuptools Version ====="
             docker run --rm --entrypoint python ${IMAGE_NAME}:latest \
-              -c "import setuptools; print(setuptools.__version__)"
+              -c "import setuptools; print('Version:', setuptools.__version__); print('Location:', setuptools.__file__)"
+
+            echo "===== Setuptools Files ====="
+            docker run --rm --entrypoint sh ${IMAGE_NAME}:latest \
+              -c "find /usr/local/lib/python3.11/site-packages -maxdepth 1 -iname 'setuptools*' -print"
+
+            echo "===== Setuptools Metadata ====="
+            docker run --rm --entrypoint sh ${IMAGE_NAME}:latest \
+              -c "grep -H '^Version:' /usr/local/lib/python3.11/site-packages/setuptools-*.dist-info/METADATA"
 
             echo "===== Trivy Image Scan ====="
             trivy image \
