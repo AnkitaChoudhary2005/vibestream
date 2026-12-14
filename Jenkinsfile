@@ -56,26 +56,22 @@ pipeline {
             }
         }
 
-   
+         
 stage('Trivy Image Scan') {
     steps {
         sh '''
-            echo "===== Docker Image ID ====="
-            docker image inspect ${IMAGE_NAME}:latest --format '{{.Id}}'
+            echo "===== Find Vulnerability Details ====="
+            trivy image \
+              --format json \
+              --output /tmp/trivy-image-report.json \
+              ${IMAGE_NAME}:latest || true
 
-            echo "===== Setuptools Version ====="
-            docker run --rm --entrypoint python ${IMAGE_NAME}:latest \
-              -c "import setuptools; print('Version:', setuptools.__version__); print('Location:', setuptools.__file__)"
+            echo "===== CVE-2025-47273 Details ====="
+            grep -n -B 10 -A 20 \
+              'CVE-2025-47273' \
+              /tmp/trivy-image-report.json || true
 
-            echo "===== Setuptools Files ====="
-            docker run --rm --entrypoint sh ${IMAGE_NAME}:latest \
-              -c "find /usr/local/lib/python3.11/site-packages -maxdepth 1 -iname 'setuptools*' -print"
-
-            echo "===== Setuptools Metadata ====="
-            docker run --rm --entrypoint sh ${IMAGE_NAME}:latest \
-              -c "grep -H '^Version:' /usr/local/lib/python3.11/site-packages/setuptools-*.dist-info/METADATA"
-
-            echo "===== Trivy Image Scan ====="
+            echo "===== Enforce Security Scan ====="
             trivy image \
               --severity HIGH,CRITICAL \
               --ignore-unfixed \
@@ -84,6 +80,7 @@ stage('Trivy Image Scan') {
         '''
     }
 }
+
 
 
         stage('SonarQube Analysis') {
