@@ -41,21 +41,20 @@ pipeline {
         }
 
       
-stage('Build & Test') {
+
+       stage('Build & Test') {
     steps {
         sh '''
             docker run --rm \
-              -v "$WORKSPACE:/app" \
-              -w /app \
-              -e PYTHONPATH=/app/backend \
+              --volumes-from jenkins \
+              -w "$WORKSPACE" \
+              -e PYTHONPATH="$WORKSPACE/backend" \
               -e DATABASE_URL=postgresql://test:test@localhost:5432/testdb \
               python:3.11-slim \
               sh -c "pip install --no-cache-dir -r backend/requirements.txt pytest && python -m pytest -v backend/tests"
         '''
     }
 }
-
-
         stage('SonarQube Analysis') {
             steps {
                 script {
