@@ -21,15 +21,17 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            steps {
-                sh '''
-                    python3 -m pip install -r backend/requirements.txt
-                    python3 -m pip install pytest
-                    python3 -m pytest -v
-                '''
-            }
-        }
+       stage('Test') {
+    steps {
+        sh '''
+            docker run --rm \
+              -v "$WORKSPACE:/app" \
+              -w /app \
+              python:3.11-slim \
+              sh -c "pip install -r backend/requirements.txt pytest && python -m pytest -v"
+        '''
+    }
+}
 
         stage('Docker Build') {
             steps {
