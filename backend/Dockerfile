@@ -1,4 +1,5 @@
-﻿FROM python:3.11-slim
+﻿
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -10,16 +11,21 @@ RUN apt-get update && \
 # Copy Python dependencies
 COPY backend/requirements.txt .
 
-# Upgrade Python packaging tools and install application dependencies
+# Upgrade packaging tools and install application dependencies
 RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    pip install --no-cache-dir -r requirements.txt
+    python -m pip install --no-cache-dir -r requirements.txt
+
+# Verify installed packaging tool versions
+RUN python -c "import setuptools, pip, wheel; print('Setuptools:', setuptools.__version__); print('Pip:', pip.__version__); print('Wheel:', wheel.__version__)"
 
 # Create non-root application user
 RUN useradd --create-home appuser
 
+# Copy application files
 COPY --chown=appuser:appuser backend/app ./app
 COPY --chown=appuser:appuser frontend ./frontend
 
+# Run application as non-root user
 USER appuser
 
 EXPOSE 8000

@@ -9,7 +9,7 @@ pipeline {
     }
 
     environment {
-        IMAGE_NAME = 'vibestream'
+        COMPOSE_PROJECT_NAME = 'vibes'
         SONAR_PROJECT_KEY = 'vibes'
     }
 
@@ -17,29 +17,44 @@ pipeline {
 
         stage('Checkout') {
             steps {
+                sh 'rm -f .env'
                 checkout scm
             }
         }
 
-       stage('Test') {
+        stage('Load Environment') {
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'vibestream-env',
+                        variable: 'ENV_FILE'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        install -m 600 "$ENV_FILE" .env
+                        test -s .env
+                        echo "Environment file loaded."
+                    '''
+                }
+            }
+        }
+
+      
+stage('Build & Test') {
     steps {
         sh '''
             docker run --rm \
               -v "$WORKSPACE:/app" \
               -w /app \
+              -e PYTHONPATH=/app/backend \
+              -e DATABASE_URL=postgresql://test:test@localhost:5432/testdb \
               python:3.11-slim \
-              sh -c "pip install -r backend/requirements.txt pytest && python -m pytest -v"
+              sh -c "pip install --no-cache-dir -r backend/requirements.txt pytest && python -m pytest -v backend/tests"
         '''
     }
 }
 
-        stage('Docker Build') {
-            steps {
-                sh '''
-                    docker compose build backend
-                '''
-            }
-        }
 
         stage('SonarQube Analysis') {
             steps {
@@ -66,15 +81,48 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker compose build backend'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh 'docker compose up -d'
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                sh '''
+                    for i in 1 2 3 4 5 6; do
+                        if docker exec vibestream-backend python -c \
+                        "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=5)"; then
+                            echo "VibeStream backend is healthy."
+                            exit 0
+                        fi
+
+                        echo "Waiting for backend..."
+                        sleep 5
+                    done
+
+                    echo "Health check failed."
+                    exit 1
+                '''
+            }
+        }
     }
 
     post {
         always {
+            sh 'rm -f .env'
             echo 'Pipeline execution finished.'
         }
 
         success {
-            echo 'VibeStream CI pipeline completed successfully.'
+            echo 'VibeStream CI/CD completed successfully.'
         }
 
         failure {
