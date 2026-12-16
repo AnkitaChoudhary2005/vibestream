@@ -73,7 +73,9 @@ pipeline {
                         sh """
                             "${scannerHome}/bin/sonar-scanner" \
                             -Dsonar.projectKey=${env.SONAR_PROJECT_KEY} \
-                            -Dsonar.sources=backend,frontend \
+                            -Dsonar.sources=backend/app,frontend \
+                            -Dsonar.tests=backend/tests \
+                            -Dsonar.test.inclusions=backend/tests/**/*.py \
                             -Dsonar.python.version=3.11 \
                             -Dsonar.python.coverage.reportPaths=coverage.xml \
                             -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
