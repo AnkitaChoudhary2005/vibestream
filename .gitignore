@@ -18,7 +18,12 @@ Thumbs.db
 *.log
 
 vibestream.tar
-
 # Trivy scan reports
 trivy-fresh.json
 trivy-report.json
+
+
+# Python test coverage
+.coverage
+coverage.xml
+htmlcov/

@@ -40,21 +40,30 @@ pipeline {
             }
         }
 
-      
+        stage('Build & Test') {
+            steps {
+                sh '''
+                    docker run --rm \
+                      --volumes-from jenkins \
+                      -w "$WORKSPACE" \
+                      -e PYTHONPATH="$WORKSPACE/backend" \
+                      -e DATABASE_URL=postgresql://test:test@localhost:5432/testdb \
+                      python:3.11-slim \
+                      sh -c "
+                        rm -f .coverage coverage.xml &&
+                        pip install --no-cache-dir \
+                          -r backend/requirements.txt \
+                          -r backend/requirements-dev.txt &&
+                        python -m pytest -v backend/tests \
+                          --cov=app \
+                          --cov-report=term-missing \
+                          --cov-report=xml:coverage.xml &&
+                        test -s coverage.xml
+                      "
+                '''
+            }
+        }
 
-       stage('Build & Test') {
-    steps {
-        sh '''
-            docker run --rm \
-              --volumes-from jenkins \
-              -w "$WORKSPACE" \
-              -e PYTHONPATH="$WORKSPACE/backend" \
-              -e DATABASE_URL=postgresql://test:test@localhost:5432/testdb \
-              python:3.11-slim \
-              sh -c "pip install --no-cache-dir -r backend/requirements.txt pytest && python -m pytest -v backend/tests"
-        '''
-    }
-}
         stage('SonarQube Analysis') {
             steps {
                 script {
@@ -66,6 +75,7 @@ pipeline {
                             -Dsonar.projectKey=${env.SONAR_PROJECT_KEY} \
                             -Dsonar.sources=backend,frontend \
                             -Dsonar.python.version=3.11 \
+                            -Dsonar.python.coverage.reportPaths=coverage.xml \
                             -Dsonar.exclusions=**/venv/**,**/__pycache__/**,**/*.pyc
                         """
                     }
