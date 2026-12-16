@@ -95,7 +95,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                sh 'docker compose build backend'
+                sh 'docker compose build backend nginx'
             }
         }
 
